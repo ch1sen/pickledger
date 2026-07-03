@@ -1,5 +1,5 @@
 import { Button } from '@heroui/react'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Ban, Pencil, Trash2 } from 'lucide-react'
 import type { Prediction, PredictionStatus } from '../types'
 import { useI18n } from '../i18n/context'
 import { formatDate } from '../utils/date'
@@ -44,21 +44,42 @@ export function PredictionCard({
       )}
 
       {showVerify && prediction.status === 'pending' && onVerify && (
-        <div className="verify-actions">
+        <div className="verify-grid">
           <Button variant="primary" size="sm" onPress={() => onVerify('win')}>
-            {tr.records.verifyWin}
+            ✓ {tr.records.verifyWin}
           </Button>
           <Button variant="danger" size="sm" onPress={() => onVerify('loss')}>
-            {tr.records.verifyLoss}
+            ✗ {tr.records.verifyLoss}
           </Button>
           <Button variant="secondary" size="sm" onPress={() => onVerify('push')}>
+            — {tr.records.verifyPush}
+          </Button>
+          <Button variant="ghost" size="sm" onPress={() => onVerify('void')}>
+            <Ban size={14} />
+            {tr.records.verifyVoid}
+          </Button>
+        </div>
+      )}
+
+      {showVerify && prediction.status !== 'pending' && onVerify && (
+        <div className="verify-grid verify-grid--compact">
+          <Button variant="ghost" size="sm" onPress={() => onVerify('pending')}>
+            {tr.status.pending}
+          </Button>
+          <Button variant="ghost" size="sm" onPress={() => onVerify('win')}>
+            {tr.records.verifyWin}
+          </Button>
+          <Button variant="ghost" size="sm" onPress={() => onVerify('loss')}>
+            {tr.records.verifyLoss}
+          </Button>
+          <Button variant="ghost" size="sm" onPress={() => onVerify('push')}>
             {tr.records.verifyPush}
           </Button>
         </div>
       )}
 
       {(onEdit || onDelete) && (
-        <div className="verify-actions">
+        <div className="card-actions">
           {onEdit && (
             <Button variant="ghost" size="sm" onPress={onEdit}>
               <Pencil size={14} />

@@ -34,6 +34,7 @@ export function RecordsPage() {
     { key: 'win', label: tr.records.filterWin },
     { key: 'loss', label: tr.records.filterLoss },
     { key: 'push', label: tr.records.filterPush },
+    { key: 'void', label: tr.records.filterVoid },
   ]
 
   const handleDelete = async (id: string) => {

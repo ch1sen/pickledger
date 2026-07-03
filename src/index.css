@@ -158,16 +158,80 @@ body {
   color: var(--muted);
 }
 
-.verify-actions {
-  display: flex;
+.verify-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
   margin-top: 0.75rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--border);
 }
 
-.verify-actions button {
+.verify-grid--compact {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.verify-grid--compact button {
+  font-size: 0.6875rem;
+  padding-inline: 0.25rem;
+}
+
+.card-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.card-actions button {
   flex: 1;
+}
+
+.date-range-picker {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.875rem;
+  border-radius: 0.875rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.date-range-field {
+  flex: 1;
+}
+
+.date-range-field label {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 0.25rem;
+}
+
+.date-range-field input {
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--foreground);
+  font-size: 0.875rem;
+}
+
+.date-range-sep {
+  color: var(--muted);
+  padding-bottom: 0.625rem;
+  font-size: 0.875rem;
+}
+
+.stat-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
 }
 
 .chip-row {
