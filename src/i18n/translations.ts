@@ -1,4 +1,4 @@
-import type { Language, PredictionStatus, SportType } from '../types'
+import type { Language, PredictionStatus } from '../types'
 
 const zh = {
   appName: '预测账本',
@@ -80,6 +80,10 @@ const zh = {
     experts: '推荐人列表',
     expertsHint: '录入时可直接选择',
     addExpert: '添加推荐人',
+    sportTypes: '比赛类型',
+    sportTypesHint: '录入时可选择，支持随时添加或删除',
+    addSportType: '添加类型',
+    sportTypePlaceholder: '如：MLB、英超、F1',
     theme: '主题',
     themeLight: '浅色',
     themeDark: '深色',
@@ -109,7 +113,7 @@ const zh = {
     CS2: 'CS2',
     LoL: '英雄联盟',
     Tennis: '网球',
-  } satisfies Record<SportType, string>,
+  },
 }
 
 const en: typeof zh = {
@@ -192,6 +196,10 @@ const en: typeof zh = {
     experts: 'Expert List',
     expertsHint: 'Quick select when adding',
     addExpert: 'Add Expert',
+    sportTypes: 'Sport Types',
+    sportTypesHint: 'Selectable when adding picks; add or remove anytime',
+    addSportType: 'Add Type',
+    sportTypePlaceholder: 'e.g. MLB, EPL, F1',
     theme: 'Theme',
     themeLight: 'Light',
     themeDark: 'Dark',

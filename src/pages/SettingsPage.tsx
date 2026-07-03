@@ -8,8 +8,9 @@ import type { Language, Theme } from '../types'
 
 export function SettingsPage() {
   const { tr, lang, setLang, theme, setTheme } = useI18n()
-  const { settings, addExpert, removeExpert, clearAllData } = useSettings()
+  const { settings, addExpert, removeExpert, addSportType, removeSportType, clearAllData } = useSettings()
   const [newExpert, setNewExpert] = useState('')
+  const [newSportType, setNewSportType] = useState('')
   const [importMsg, setImportMsg] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -17,6 +18,13 @@ export function SettingsPage() {
     if (newExpert.trim()) {
       await addExpert(newExpert.trim())
       setNewExpert('')
+    }
+  }
+
+  const handleAddSportType = async () => {
+    if (newSportType.trim()) {
+      await addSportType(newSportType.trim())
+      setNewSportType('')
     }
   }
 
@@ -129,6 +137,55 @@ export function SettingsPage() {
               <button
                 type="button"
                 onClick={() => removeExpert(name)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'var(--muted)',
+                  padding: '0.25rem',
+                }}
+              >
+                <X size={18} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="section-title">{tr.settings.sportTypes}</div>
+      <p style={{ fontSize: '0.8125rem', color: 'var(--muted)', margin: '0 0 0.75rem' }}>
+        {tr.settings.sportTypesHint}
+      </p>
+
+      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.75rem' }}>
+        <TextField fullWidth value={newSportType} onChange={setNewSportType}>
+          <Label>{tr.settings.addSportType}</Label>
+          <Input placeholder={tr.settings.sportTypePlaceholder} />
+        </TextField>
+        <Button variant="primary" onPress={handleAddSportType} style={{ alignSelf: 'flex-end' }}>
+          +
+        </Button>
+      </div>
+
+      {settings && settings.sportTypes.length > 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginBottom: '1.25rem' }}>
+          {settings.sportTypes.map((name) => (
+            <div
+              key={name}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '0.75rem 1rem',
+                borderRadius: '0.75rem',
+                background: 'var(--surface)',
+                border: '1px solid var(--border)',
+              }}
+            >
+              <span style={{ fontWeight: 500 }}>{name}</span>
+              <button
+                type="button"
+                onClick={() => removeSportType(name)}
                 style={{
                   background: 'none',
                   border: 'none',

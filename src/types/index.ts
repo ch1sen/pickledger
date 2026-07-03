@@ -1,6 +1,6 @@
 export type PredictionStatus = 'pending' | 'win' | 'loss' | 'push' | 'void'
 
-export type SportType = 'NBA' | 'WNBA' | 'World Cup' | 'CS2' | 'LoL' | 'Tennis'
+export type SportType = string
 
 export type Language = 'zh' | 'en'
 
@@ -22,6 +22,7 @@ export interface Prediction {
 export interface AppSettings {
   id: 'default'
   experts: string[]
+  sportTypes: string[]
   theme: Theme
   language: Language
   lastExpert?: string

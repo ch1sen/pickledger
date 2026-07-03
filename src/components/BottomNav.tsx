@@ -25,7 +25,7 @@ export function BottomNav() {
         display: 'flex',
         justifyContent: 'space-around',
         alignItems: 'center',
-        padding: '0.5rem 0.25rem calc(0.5rem + env(safe-area-inset-bottom))',
+        padding: '0.5rem max(0.25rem, env(safe-area-inset-right, 0px)) calc(0.5rem + env(safe-area-inset-bottom, 0px)) max(0.25rem, env(safe-area-inset-left, 0px))',
         background: 'var(--surface)',
         borderTop: '1px solid var(--border)',
         zIndex: 50,

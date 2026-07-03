@@ -1,32 +1,43 @@
-import { useState, useEffect } from 'react'
-import { Button, Input, Label, Select, ListBox, TextArea, TextField } from '@heroui/react'
+import { useState, useEffect, useMemo } from 'react'
+import { Button, Input, Label, TextArea, TextField } from '@heroui/react'
 import { Check } from 'lucide-react'
 import { useI18n } from '../i18n/context'
 import { usePredictions } from '../hooks/usePredictions'
 import { useSettings } from '../hooks/useSettings'
-import { SPORT_TYPES } from '../utils/constants'
+import { SportTypeSelect } from '../components/SportTypeSelect'
 import { todayString } from '../utils/date'
-import type { SportType } from '../types'
+import { mergeSportTypes } from '../utils/sports'
 
 export function AddPage() {
   const { tr } = useI18n()
-  const { addPrediction } = usePredictions()
+  const { addPrediction, predictions } = usePredictions()
   const { settings } = useSettings()
+
+  const sportTypes = useMemo(
+    () => mergeSportTypes(settings, predictions),
+    [settings, predictions],
+  )
 
   const [date, setDate] = useState(todayString())
   const [expert, setExpert] = useState('')
+  const [sportType, setSportType] = useState('NBA')
+  const [matchName, setMatchName] = useState('')
+  const [prediction, setPrediction] = useState('')
+  const [notes, setNotes] = useState('')
+  const [error, setError] = useState('')
+  const [saved, setSaved] = useState(false)
 
   useEffect(() => {
     if (settings?.lastExpert && !expert) {
       setExpert(settings.lastExpert)
     }
   }, [settings?.lastExpert])
-  const [sportType, setSportType] = useState<SportType>('NBA')
-  const [matchName, setMatchName] = useState('')
-  const [prediction, setPrediction] = useState('')
-  const [notes, setNotes] = useState('')
-  const [error, setError] = useState('')
-  const [saved, setSaved] = useState(false)
+
+  useEffect(() => {
+    if (sportTypes.length && !sportTypes.includes(sportType)) {
+      setSportType(sportTypes[0])
+    }
+  }, [sportTypes, sportType])
 
   const handleSubmit = async (continueAdding: boolean) => {
     if (!expert.trim() || !prediction.trim()) {
@@ -69,15 +80,7 @@ export function AddPage() {
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '0.75rem 1rem',
-              borderRadius: '0.75rem',
-              border: '1px solid var(--border)',
-              background: 'var(--surface)',
-              color: 'var(--foreground)',
-              fontSize: '1rem',
-            }}
+            className="native-input"
           />
         </div>
 
@@ -104,26 +107,11 @@ export function AddPage() {
 
         <div className="form-field">
           <label>{tr.add.sportType}</label>
-          <Select
-            fullWidth
-            selectedKey={sportType}
-            onSelectionChange={(key) => setSportType(key as SportType)}
-          >
-            <Select.Trigger>
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover>
-              <ListBox>
-                {SPORT_TYPES.map((sport) => (
-                  <ListBox.Item key={sport} id={sport} textValue={tr.sports[sport]}>
-                    {tr.sports[sport]}
-                    <ListBox.ItemIndicator />
-                  </ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-          </Select>
+          <SportTypeSelect
+            sportTypes={sportTypes}
+            value={sportType}
+            onChange={setSportType}
+          />
         </div>
 
         <div className="form-field">
@@ -148,13 +136,11 @@ export function AddPage() {
         </div>
 
         {error && (
-          <p style={{ color: 'oklch(0.5 0.2 25)', fontSize: '0.875rem', margin: 0 }}>
-            {error}
-          </p>
+          <p className="form-error">{error}</p>
         )}
 
         {saved && (
-          <p style={{ color: 'oklch(0.45 0.15 145)', fontSize: '0.875rem', margin: 0, display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
+          <p className="form-success">
             <Check size={16} /> {tr.add.saved}
           </p>
         )}

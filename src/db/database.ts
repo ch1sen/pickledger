@@ -18,8 +18,13 @@ export class PredictionDB extends Dexie {
 export const db = new PredictionDB()
 
 export async function getSettings(): Promise<AppSettings> {
-  const settings = await db.settings.get('default')
-  return settings ?? { ...DEFAULT_SETTINGS }
+  const stored = await db.settings.get('default')
+  const settings: AppSettings = stored ?? { ...DEFAULT_SETTINGS }
+  if (!settings.sportTypes?.length) {
+    settings.sportTypes = [...DEFAULT_SETTINGS.sportTypes]
+    await saveSettings(settings)
+  }
+  return settings
 }
 
 export async function saveSettings(settings: AppSettings): Promise<void> {
@@ -39,6 +44,22 @@ export async function addExpertToList(name: string): Promise<void> {
 export async function removeExpertFromList(name: string): Promise<void> {
   const settings = await getSettings()
   settings.experts = settings.experts.filter((e) => e !== name)
+  await saveSettings(settings)
+}
+
+export async function addSportTypeToList(name: string): Promise<void> {
+  const trimmed = name.trim()
+  if (!trimmed) return
+  const settings = await getSettings()
+  if (!settings.sportTypes.includes(trimmed)) {
+    settings.sportTypes = [...settings.sportTypes, trimmed].sort()
+    await saveSettings(settings)
+  }
+}
+
+export async function removeSportTypeFromList(name: string): Promise<void> {
+  const settings = await getSettings()
+  settings.sportTypes = settings.sportTypes.filter((s) => s !== name)
   await saveSettings(settings)
 }
 

@@ -5,8 +5,8 @@ import { useSettings } from '../hooks/useSettings'
 import { calcWinRate, filterPredictions, formatWinRate, groupByExpert } from '../utils/stats'
 import { LeaderboardItem } from '../components/LeaderboardItem'
 import { WinRateBar } from '../components/WinRateBar'
-import { SPORT_TYPES } from '../utils/constants'
 import { todayString } from '../utils/date'
+import { getSportLabel } from '../utils/sports'
 import type { DateRange } from '../types'
 
 export function StatsPage() {
@@ -43,10 +43,13 @@ export function StatsPage() {
   }, [filtered])
 
   const bySport = useMemo(() => {
-    return SPORT_TYPES.map((sport) => {
-      const picks = filtered.filter((p) => p.sportType === sport)
-      return { sport, stats: calcWinRate(picks) }
-    }).filter((s) => s.stats.total > 0 || s.stats.pending > 0)
+    const sports = [...new Set(filtered.map((p) => p.sportType))].sort()
+    return sports
+      .map((sport) => {
+        const picks = filtered.filter((p) => p.sportType === sport)
+        return { sport, stats: calcWinRate(picks) }
+      })
+      .filter((s) => s.stats.total > 0 || s.stats.pending > 0)
   }, [filtered])
 
   const ranges: { key: DateRange; label: string }[] = [
@@ -166,7 +169,7 @@ export function StatsPage() {
           {bySport.map(({ sport, stats }) => (
             <div key={sport} className="leaderboard-item">
               <div className="leaderboard-info">
-                <div className="leaderboard-name">{tr.sports[sport]}</div>
+                <div className="leaderboard-name">{getSportLabel(sport, tr.sports)}</div>
                 <div className="leaderboard-meta">
                   {stats.wins}W / {stats.losses}L
                   {stats.pushes > 0 && ` · ${stats.pushes}P`}

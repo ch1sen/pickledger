@@ -1,6 +1,4 @@
-import type { SportType } from '../types'
-
-export const SPORT_TYPES: SportType[] = [
+export const DEFAULT_SPORT_TYPES = [
   'NBA',
   'WNBA',
   'World Cup',
@@ -9,7 +7,7 @@ export const SPORT_TYPES: SportType[] = [
   'Tennis',
 ]
 
-export const SPORT_EMOJI: Record<SportType, string> = {
+export const SPORT_EMOJI: Record<string, string> = {
   NBA: '🏀',
   WNBA: '🏀',
   'World Cup': '⚽',
@@ -21,6 +19,7 @@ export const SPORT_EMOJI: Record<SportType, string> = {
 export const DEFAULT_SETTINGS = {
   id: 'default' as const,
   experts: [] as string[],
+  sportTypes: [...DEFAULT_SPORT_TYPES],
   theme: 'system' as const,
   language: 'zh' as const,
   lastExpert: undefined as string | undefined,
