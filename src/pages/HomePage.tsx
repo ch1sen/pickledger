@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@heroui/react'
 import { ClipboardList, Plus } from 'lucide-react'
@@ -5,7 +6,9 @@ import { useI18n } from '../i18n/context'
 import { usePredictions } from '../hooks/usePredictions'
 import { todayString } from '../utils/date'
 import { calcWinRate, groupByExpert, formatWinRate } from '../utils/stats'
+import { groupByMatchName, encodeRouteParam } from '../utils/events'
 import { LeaderboardItem } from '../components/LeaderboardItem'
+import { EventGroupCard } from '../components/EventGroupCard'
 
 export function HomePage() {
   const { tr } = useI18n()
@@ -17,15 +20,21 @@ export function HomePage() {
   const pendingCount = predictions.filter((p) => p.status === 'pending').length
   const overall = calcWinRate(predictions)
 
-  const expertGroups = groupByExpert(predictions)
-  const leaderboard = [...expertGroups.entries()]
-    .map(([name, picks]) => {
-      const stats = calcWinRate(picks)
-      return { name, ...stats }
-    })
-    .filter((e) => e.total > 0)
-    .sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0))
-    .slice(0, 5)
+  const eventGroups = useMemo(
+    () => groupByMatchName(predictions, { pendingOnly: true }),
+    [predictions],
+  )
+
+  const leaderboard = useMemo(() => {
+    return [...groupByExpert(predictions).entries()]
+      .map(([name, picks]) => {
+        const stats = calcWinRate(picks)
+        return { name, ...stats }
+      })
+      .filter((e) => e.total > 0)
+      .sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0))
+      .slice(0, 5)
+  }, [predictions])
 
   return (
     <div className="page-content">
@@ -51,7 +60,7 @@ export function HomePage() {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: '0.75rem', margin: '1.25rem 0' }}>
+      <div className="quick-actions">
         <Button variant="primary" fullWidth onPress={() => navigate('/add')}>
           <Plus size={18} />
           {tr.home.quickAdd}
@@ -63,6 +72,16 @@ export function HomePage() {
           </Button>
         )}
       </div>
+
+      {eventGroups.length > 0 && (
+        <>
+          <div className="section-title">{tr.events.title}</div>
+          <p className="section-hint">{tr.events.homeHint}</p>
+          {eventGroups.map((group) => (
+            <EventGroupCard key={group.matchName} group={group} />
+          ))}
+        </>
+      )}
 
       {leaderboard.length > 0 ? (
         <>
@@ -76,6 +95,7 @@ export function HomePage() {
               losses={item.losses}
               rate={item.rate}
               metaLabel={tr.stats.recordCount.replace('{n}', String(item.total))}
+              onClick={() => navigate(`/expert/${encodeRouteParam(item.name)}`)}
             />
           ))}
         </>
@@ -83,7 +103,7 @@ export function HomePage() {
         <div className="empty-state">
           <ClipboardList size={48} />
           <p>{tr.home.noData}</p>
-          <p style={{ fontSize: '0.8125rem', marginTop: '0.5rem' }}>{tr.home.noDataHint}</p>
+          <p className="empty-state-hint">{tr.home.noDataHint}</p>
         </div>
       )}
     </div>

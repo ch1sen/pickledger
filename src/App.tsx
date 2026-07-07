@@ -6,6 +6,9 @@ import { AddPage } from './pages/AddPage'
 import { RecordsPage } from './pages/RecordsPage'
 import { StatsPage } from './pages/StatsPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { ExpertDetailPage } from './pages/ExpertDetailPage'
+import { SportDetailPage } from './pages/SportDetailPage'
+import { EventDetailPage } from './pages/EventDetailPage'
 
 export default function App() {
   return (
@@ -18,6 +21,9 @@ export default function App() {
             <Route path="/records" element={<RecordsPage />} />
             <Route path="/stats" element={<StatsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/expert/:expertName" element={<ExpertDetailPage />} />
+            <Route path="/sport/:sportName" element={<SportDetailPage />} />
+            <Route path="/event/:matchKey" element={<EventDetailPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

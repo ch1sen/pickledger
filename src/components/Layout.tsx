@@ -3,9 +3,11 @@ import { BottomNav } from './BottomNav'
 
 export function Layout() {
   return (
-    <>
-      <Outlet />
+    <div className="app-shell">
+      <main className="app-main">
+        <Outlet />
+      </main>
       <BottomNav />
-    </>
+    </div>
   )
 }

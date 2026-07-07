@@ -1,9 +1,13 @@
 import { useState, useMemo } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ChevronRight } from 'lucide-react'
 import { useI18n } from '../i18n/context'
 import { usePredictions } from '../hooks/usePredictions'
 import { useSettings } from '../hooks/useSettings'
 import { calcWinRate, filterPredictions, formatWinRate, groupByExpert } from '../utils/stats'
+import { groupByMatchName, encodeRouteParam } from '../utils/events'
 import { LeaderboardItem } from '../components/LeaderboardItem'
+import { EventGroupCard } from '../components/EventGroupCard'
 import { WinRateBar } from '../components/WinRateBar'
 import { todayString } from '../utils/date'
 import { getSportLabel } from '../utils/sports'
@@ -11,6 +15,7 @@ import type { DateRange } from '../types'
 
 export function StatsPage() {
   const { tr } = useI18n()
+  const navigate = useNavigate()
   const { predictions } = usePredictions()
   const { settings } = useSettings()
   const [dateRange, setDateRange] = useState<DateRange>('all')
@@ -34,6 +39,11 @@ export function StatsPage() {
   )
 
   const overall = calcWinRate(filtered)
+
+  const eventGroups = useMemo(
+    () => groupByMatchName(filtered, { pendingOnly: true }),
+    [filtered],
+  )
 
   const byExpert = useMemo(() => {
     return [...groupByExpert(filtered).entries()]
@@ -146,6 +156,16 @@ export function StatsPage() {
         </div>
       </div>
 
+      {eventGroups.length > 0 && (
+        <>
+          <div className="section-title">{tr.events.title}</div>
+          <p className="section-hint">{tr.events.statsHint}</p>
+          {eventGroups.map((group) => (
+            <EventGroupCard key={group.matchName} group={group} />
+          ))}
+        </>
+      )}
+
       {byExpert.length > 0 && (
         <>
           <div className="section-title">{tr.stats.byExpert}</div>
@@ -158,6 +178,7 @@ export function StatsPage() {
               losses={stats.losses}
               rate={stats.rate}
               metaLabel={tr.stats.recordCount.replace('{n}', String(stats.total))}
+              onClick={() => navigate(`/expert/${encodeRouteParam(name)}`)}
             />
           ))}
         </>
@@ -167,7 +188,12 @@ export function StatsPage() {
         <>
           <div className="section-title">{tr.stats.bySport}</div>
           {bySport.map(({ sport, stats }) => (
-            <div key={sport} className="leaderboard-item">
+            <button
+              key={sport}
+              type="button"
+              className="leaderboard-item clickable"
+              onClick={() => navigate(`/sport/${encodeRouteParam(sport)}`)}
+            >
               <div className="leaderboard-info">
                 <div className="leaderboard-name">{getSportLabel(sport, tr.sports)}</div>
                 <div className="leaderboard-meta">
@@ -177,12 +203,13 @@ export function StatsPage() {
                 <WinRateBar rate={stats.rate} />
               </div>
               <div className="leaderboard-rate">{formatWinRate(stats.rate)}</div>
-            </div>
+              <ChevronRight size={18} className="leaderboard-chevron" />
+            </button>
           ))}
         </>
       )}
 
-      {byExpert.length === 0 && bySport.length === 0 && (
+      {byExpert.length === 0 && bySport.length === 0 && eventGroups.length === 0 && (
         <div className="empty-state">
           <p>{tr.stats.noStats}</p>
         </div>

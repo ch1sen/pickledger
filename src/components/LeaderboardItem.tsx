@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import { formatWinRate } from '../utils/stats'
 import { WinRateBar } from './WinRateBar'
 
@@ -8,6 +9,7 @@ interface LeaderboardItemProps {
   losses: number
   rate: number | null
   metaLabel: string
+  onClick?: () => void
 }
 
 export function LeaderboardItem({
@@ -17,9 +19,16 @@ export function LeaderboardItem({
   losses,
   rate,
   metaLabel,
+  onClick,
 }: LeaderboardItemProps) {
+  const Tag = onClick ? 'button' : 'div'
+
   return (
-    <div className="leaderboard-item">
+    <Tag
+      type={onClick ? 'button' : undefined}
+      className={`leaderboard-item${onClick ? ' clickable' : ''}`}
+      onClick={onClick}
+    >
       <div className={`leaderboard-rank${rank <= 3 ? ' top' : ''}`}>{rank}</div>
       <div className="leaderboard-info">
         <div className="leaderboard-name">{name}</div>
@@ -29,6 +38,7 @@ export function LeaderboardItem({
         <WinRateBar rate={rate} />
       </div>
       <div className="leaderboard-rate">{formatWinRate(rate)}</div>
-    </div>
+      {onClick && <ChevronRight size={18} className="leaderboard-chevron" />}
+    </Tag>
   )
 }
